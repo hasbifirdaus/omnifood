@@ -1,49 +1,33 @@
 import { NextResponse } from "next/server";
-import Backendless from "@/lib/backendlessinit";
+import Backendless from "@/lib/backendless.server";
 
-// Handle POST (create blog)
-export async function POST(req: Request) {
+export async function GET() {
   try {
-    const body = await req.json();
-
-    const { title, content, author, imageUrl } = body;
-
-    if (!title || !content || !author || !imageUrl) {
-      return NextResponse.json(
-        { message: "Missing required fields" },
-        { status: 400 }
-      );
-    }
-
-    const savedBlog = await Backendless.Data.of("BlogPost").save(body);
-
-    return NextResponse.json({
-      message: "Blog created successfully",
-      data: savedBlog,
-    });
+    const data = await Backendless.Data.of("BlogPost").find();
+    return NextResponse.json({ data });
   } catch (error) {
     return NextResponse.json(
-      {
-        message: "Failed to save blog",
-        detail: (error as Error).message,
-      },
-      { status: 500 }
+      { message: "Failed to fetch blogs", error },
+      { status: 500 },
     );
   }
 }
 
-// ✅ Tambahkan method GET untuk fetch daftar blog
-export async function GET() {
+export async function POST(req: Request) {
   try {
-    const blogs = await Backendless.Data.of("BlogPost").find();
-    return NextResponse.json({ data: blogs });
-  } catch (error) {
+    const body = await req.json();
+
+    const savedBlog = await Backendless.Data.of("BlogPost").save({
+      ...body,
+      publishDate: new Date(body.publishDate),
+    });
+
+    return NextResponse.json({ data: savedBlog });
+  } catch (err) {
+    console.error(err);
     return NextResponse.json(
-      {
-        message: "Failed to fetch blogs",
-        detail: (error as Error).message,
-      },
-      { status: 500 }
+      { message: "Failed to create blog" },
+      { status: 500 },
     );
   }
 }

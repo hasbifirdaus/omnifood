@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import Backendless from "@/lib/backendlessinit";
+import Backendless from "@/lib/backendless.server";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 

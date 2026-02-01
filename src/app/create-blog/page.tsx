@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import useAuthStore from "@/stores/useAuthStore";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Backendless from "@/lib/backendlessinit";
+import Backendless from "@/lib/backendless.client";
 
 export default function CreateBlogPage() {
   const router = useRouter();
@@ -33,7 +33,7 @@ export default function CreateBlogPage() {
   }, [user, router]);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -50,35 +50,38 @@ export default function CreateBlogPage() {
     e.preventDefault();
 
     if (!form.imageFile) {
-      setError("Please upload an image.");
+      toast.error("Please upload an image");
       return;
     }
 
     setLoading(true);
-    setError(null);
 
     try {
-      // 1. Upload gambar ke Backendless
-      const fileUploadResult = await Backendless.Files.upload(
+      const upload = await Backendless.Files.upload(
         form.imageFile,
         "/blog-images",
-        true
+        true,
       );
 
-      // 2. Simpan data blog ke tabel "BlogPost"
-      const savedBlog = await Backendless.Data.of("BlogPost").save({
-        author: form.author,
-        title: form.title,
-        excerpt: form.excerpt,
-        content: form.content,
-        imageUrl: fileUploadResult.fileURL,
-        publishDate: new Date(form.publishDate),
+      const res = await fetch("/api/blogs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          author: form.author,
+          title: form.title,
+          excerpt: form.excerpt,
+          content: form.content,
+          publishDate: form.publishDate,
+          imageUrl: upload.fileURL,
+        }),
       });
+
+      if (!res.ok) throw new Error();
 
       toast.success("Blog created!");
       router.push("/blog");
     } catch (err) {
-      console.error("Submit Error:", err);
+      console.error(err);
       toast.error("Failed to create blog");
     } finally {
       setLoading(false);

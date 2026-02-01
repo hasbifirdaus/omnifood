@@ -28,33 +28,17 @@ export const metadata: Metadata = {
   },
 };
 
-// Fungsi fetch data blog dengan validasi lengkap
 async function getBlogs() {
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/blogs`, {
       cache: "no-store",
     });
 
-    if (!res.ok) {
-      console.error("Failed to fetch blogs:", res.status, res.statusText);
-      return [];
-    }
-
-    const contentType = res.headers.get("content-type");
-    if (!contentType?.includes("application/json")) {
-      console.error("Expected JSON but got", contentType);
-      return [];
-    }
+    if (!res.ok) return [];
 
     const json = await res.json();
-    if (!Array.isArray(json.data)) {
-      console.warn("Invalid blog structure:", json);
-      return [];
-    }
-
-    return json.data;
-  } catch (error) {
-    console.error("Error fetching blogs:", error);
+    return json.data ?? [];
+  } catch {
     return [];
   }
 }

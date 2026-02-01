@@ -17,7 +17,6 @@ export async function POST(req: Request) {
   const filename = `${Date.now()}-${file.name}`;
   const filePath = path.join(uploadDir, filename);
 
-  // Simpan file ke folder public/uploads
   await writeFile(filePath, buffer);
 
   const imageUrl = `/uploads/${filename}`;
